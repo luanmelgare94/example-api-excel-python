@@ -1,10 +1,14 @@
-from fastapi import FastAPI, File, UploadFile, HTTPException, Response
+from fastapi import APIRouter, File, UploadFile, HTTPException, Response
 import io
 import pandas as pd
 
-app = FastAPI(title="API Excel en Vercel")
+# Crear la instancia del router
+router = APIRouter(
+    prefix="/excel",
+    tags=["Procesamiento de Excel"]
+)
 
-@app.post("/procesar-excel/")
+@router.post("/procesar-excel/")
 async def procesar_excel(file: UploadFile = File(...)):
     if not (file.filename.endswith(".xlsx") or file.filename.endswith(".xls")):
         raise HTTPException(status_code=400, detail="El archivo debe tener formato .xlsx o .xls")
@@ -44,7 +48,6 @@ async def procesar_excel(file: UploadFile = File(...)):
 
         df_resultado = df[["ID", "NOMBRES COMPLETOS", "AÑOS"]].copy()
 
-        # Generar Excel
         output = io.BytesIO()
         with pd.ExcelWriter(output, engine="openpyxl") as writer:
             df_resultado.to_excel(writer, sheet_name="Nuevos datos", index=False)
